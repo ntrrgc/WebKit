@@ -2662,6 +2662,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/SharedPDFDocument.h
 
     platform/graphics/ShouldLocalizeAxisNames.h
+    platform/graphics/SmoothSwitchOnGOP.h
     platform/graphics/SourceBrush.h
     platform/graphics/SourceBrushLogicalGradient.h
     platform/graphics/SourceBufferPrivate.h
