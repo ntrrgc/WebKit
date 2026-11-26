@@ -227,13 +227,11 @@ void SmoothSwitchOnGOP::innerSinkNotifiedReadyForMoreSamples()
 void SmoothSwitchOnGOP::tryFeedInnerSinkSamples(DecodeOrderSampleMap::MapType& samples)
 {
     DEBUG_LOG(LOGIDENTIFIER, samples.size(), " samples available to feed the inner sink.");
-    DEBUG_LOG(LOGIDENTIFIER, "MIAU 1.");
     while (!samples.empty() && m_innerSink->isReadyForMoreSamples()) {
         Ref<MediaSample> sample = samples.begin()->second;
         samples.erase(samples.begin());
         deliverSample(WTF::move(sample));
     }
-    DEBUG_LOG(LOGIDENTIFIER, "MIAU 2.");
 
     if (!m_hasDeliveredEndOfStream && m_hasAllSamples && samples.empty()) {
         DEBUG_LOG(LOGIDENTIFIER, "No samples left and m_hasAllSamples set, delivering allSamplesEnqueued() notification to the inner sink.");
@@ -241,11 +239,9 @@ void SmoothSwitchOnGOP::tryFeedInnerSinkSamples(DecodeOrderSampleMap::MapType& s
         m_hasDeliveredEndOfStream = true;
         return;
     }
-    DEBUG_LOG(LOGIDENTIFIER, "MIAU 3.");
 
-    // SBP may not have the need to enqueue anything more while still have samples left because the inner sink was not ready:
-    // we still want those samples to be delivered.
-    if (!samples.empty() && !m_innerSink->isReadyForMoreSamples())
+    // Request a notification if either us or upstream have more samples to provide.
+    if (!m_innerSink->isReadyForMoreSamples() && (!samples.empty() || m_upstreamReadyForMoreSamplesCallback))
         hookDownstreamReadyForMoreSamples();
 }
 
