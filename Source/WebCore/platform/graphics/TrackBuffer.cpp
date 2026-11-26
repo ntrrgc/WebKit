@@ -705,9 +705,20 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
         return;
     }
 
+    MediaTime futureEnqueueDiscontinuityBoundary = m_enqueueDiscontinuityBoundary;
+
     DecodeOrderSampleMap::MapType notYetEnqueuedSamples;
     // Add any erased samples that have not been enqueued yet.
     notYetEnqueuedSamples.insert(erasedSamples.upper_bound(m_lastEnqueuedDecodeKey), erasedSamples.end());
+
+    // Advance futureEnqueueDiscontinuityBoundary through the erased but not yet enqueued samples.
+    for (auto it = notYetEnqueuedSamples.begin(); it != notYetEnqueuedSamples.end(); ++it) {
+        Ref<MediaSample> sample = it->second;
+        if (futureEnqueueDiscontinuityBoundary.isValid() && sample->decodeTime() > futureEnqueueDiscontinuityBoundary
+                && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
+            break;
+        futureEnqueueDiscontinuityBoundary = virtualDecodeEnd(sample) + PlatformTimeRanges::timeFudgeFactor();
+    }
 
     // Add remaining samples from the decode queue up to the first discontinuity.
     // Those are samples that were not erased when this function was called but may end up erased as new samples are processed
@@ -717,9 +728,7 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
     //   ^     ^
     //   |     `-- later sample that causes erase without prepareChangeInAlreadyEnqueuedContent()
     //   `-- sample that causes original prepareChangeInAlreadyEnqueuedContent()
-    MediaTime futureEnqueueDiscontinuityBoundary = m_enqueueDiscontinuityBoundary;
-    auto it = m_decodeQueue.begin();
-    for (; it != m_decodeQueue.end(); ++it) {
+    for (auto it = m_decodeQueue.begin(); it != m_decodeQueue.end(); ++it) {
         Ref<MediaSample> sample = it->second;
         if (futureEnqueueDiscontinuityBoundary.isValid() && sample->decodeTime() > futureEnqueueDiscontinuityBoundary
                 && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
@@ -728,7 +737,7 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
         notYetEnqueuedSamples.insert(*it);
     }
 
-    DEBUG_LOG(LOGIDENTIFIER, "notYetEnqueuedSamples has ", notYetEnqueuedSamples.size(), " samples, with discontinuity boundary: ", futureEnqueueDiscontinuityBoundary.toDouble());
+    DEBUG_LOG(LOGIDENTIFIER, "notYetEnqueuedSamples has ", notYetEnqueuedSamples.size(), " samples, with future discontinuity boundary: ", futureEnqueueDiscontinuityBoundary.toDouble(), " lastEnqueuedDecodeKey=", lastEnqueuedDecodeKey().first.toDouble());
     m_changeInAlreadyEnqueuedContent = { notYetEnqueuedSamples, futureEnqueueDiscontinuityBoundary };
 }
 

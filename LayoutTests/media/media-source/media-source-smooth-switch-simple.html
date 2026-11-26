@@ -8,10 +8,10 @@
     <script>
     smoothSwitchTest(async () => {
         run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, 2)');
-        await sourceBufferAppend(1, [[0, 3], [3, 6], [6, 9]]);
+        await sourceBufferAppend(1, [[0, 5], [5, 10], [10, 15]]);
         await showEnqueuedSamples();
 
-        await sourceBufferAppend(2, [[0, 3], [3, 6]]);
+        await sourceBufferAppend(2, [[0, 5], [5, 10]]);
         run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, QUEUE_DEPTH_UNLIMITED)');
         consoleWrite("<br>The first GOP was already partially enqueued so it must stay in the old generation, followed by the second GOP of the new generation.")
         await showEnqueuedSamples();
