@@ -182,6 +182,17 @@ void SmoothSwitchOnGOP::flush()
     m_hasDeliveredEndOfStream = false;
 }
 
+void SmoothSwitchOnGOP::innerSinkNotifiedReadyForMoreSamples()
+{
+    DEBUG_LOG(LOGIDENTIFIER, "Inner sink reports being now ready for more samples.");
+    tryFeedInnerSink();
+    if (m_innerSink->isReadyForMoreSamples()) {
+        // The inner sink could accept all samples we had buffered, so further notify upstream to give us more.
+        if (std::function<void()> callback = std::exchange(m_upstreamReadyForMoreSamplesCallback, std::function<void()>()))
+            callback();
+    }
+}
+
 void SmoothSwitchOnGOP::tryFeedInnerSink()
 {
     if (auto* current = std::get_if<StateCollecting>(&m_currentState)) {
@@ -192,18 +203,6 @@ void SmoothSwitchOnGOP::tryFeedInnerSink()
         tryFeedInnerSinkSamples(current->vacatingQueue);
     } else
         ASSERT_NOT_REACHED();
-}
-
-// TODO move above tryFeedInnerSink()
-void SmoothSwitchOnGOP::innerSinkNotifiedReadyForMoreSamples()
-{
-    DEBUG_LOG(LOGIDENTIFIER, "Inner sink reports being now ready for more samples.");
-    tryFeedInnerSink();
-    if (m_innerSink->isReadyForMoreSamples()) {
-        // The inner sink could accept all samples we had buffered, so further notify upstream to give us more.
-        if (std::function<void()> callback = std::exchange(m_upstreamReadyForMoreSamplesCallback, std::function<void()>()))
-            callback();
-    }
 }
 
 void SmoothSwitchOnGOP::tryFeedInnerSinkSamples(DecodeOrderSampleMap::MapType& samples)
