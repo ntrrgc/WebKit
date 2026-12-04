@@ -2429,6 +2429,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/BezierUtilities.h
     platform/graphics/BifurcatedGraphicsContext.h
     platform/graphics/CachedSubimage.h
+    platform/graphics/ChangeInAlreadyEnqueuedContent.h
     platform/graphics/Color.h
     platform/graphics/ColorBlending.h
     platform/graphics/ColorChromaticAdaptation.h
@@ -2681,7 +2682,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/TileGridIdentifier.h
     platform/graphics/TiledBacking.h
     platform/graphics/TrackBuffer.h
-    platform/graphics/ChangeInAlreadyEnqueuedContent.h
     platform/graphics/TrackPrivateBase.h
     platform/graphics/TrackPrivateBaseClient.h
     platform/graphics/TypedArrayPixelBuffer.h
