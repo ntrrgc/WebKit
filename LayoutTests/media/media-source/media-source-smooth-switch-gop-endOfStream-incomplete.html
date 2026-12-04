@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>media-source-smooth-switch-simple</title>
+    <title>media-source-smooth-switch-endOfStream</title>
     <script src="mock-media-source.js"></script>
     <script src="../video-test.js"></script>
     <script src="smooth-switch-test.js"></script>
     <script>
-    smoothSwitchTest(async () => {
-        run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, 2)');
-        await sourceBufferAppend(1, [[0, 5], [5, 10], [10, 15]]);
+    smoothSwitchTest("gop", async () => {
+        run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, 6)');
+        await sourceBufferAppend(1, [[0, 4], [4, 8]]);
         await showEnqueuedSamples();
 
-        await sourceBufferAppend(2, [[0, 5], [5, 10]]);
+        await sourceBufferAppend(2, [[5, 7]]);
+        run('source.endOfStream()');
         run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, QUEUE_DEPTH_UNLIMITED)');
-        consoleWrite("<br>The first GOP was already partially enqueued so it must stay in the old generation, followed by the second GOP of the new generation.")
+        consoleWrite("<br>Second generation must be ignored entirely.")
         await showEnqueuedSamples();
         await showBufferedSamples();
     });

@@ -105,7 +105,7 @@ function gopContinuation(generation, timeRange) {
         samples.push(makeASample(t, t, 1, 1, TRACK_ID, SAMPLE_FLAG.NONE, generation));
     return concatenateSamples(samples);
 }
-function smoothSwitchTest(callback) {
+function smoothSwitchTest(strategy, callback) {
     window.addEventListener('load', async () => {
         findMediaElement();
         source = new MediaSource();
@@ -124,7 +124,7 @@ function smoothSwitchTest(callback) {
         await waitFor(sourceBuffer, 'updateend');
 
         internals.setRenderEndOfStreamAsSample(sourceBuffer, TRACK_ID, true);
-        run('internals.setSmoothSwitchStrategy(sourceBuffer, TRACK_ID, "gop")');
+        run(`internals.setSmoothSwitchStrategy(sourceBuffer, TRACK_ID, ${JSON.stringify(strategy)})`);
 
         await callback();
         endTest();

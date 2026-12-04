@@ -7,7 +7,7 @@
   <script src="../video-test.js"></script>
   <script src="smooth-switch-test.js"></script>
   <script>
-    smoothSwitchTest(async () => {
+    smoothSwitchTest("gop", async () => {
       run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, 5)');
       await sourceBufferAppend(1, [[0, 6]]);
       await showEnqueuedSamples();

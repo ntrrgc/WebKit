@@ -6,7 +6,7 @@
     <script src="../video-test.js"></script>
     <script src="smooth-switch-test.js"></script>
     <script>
-    smoothSwitchTest(async () => {
+    smoothSwitchTest("gop", async () => {
         consoleWrite("<br>Test that a smooth switch will complete after endOfStream.")
         run('internals.setMaximumQueueDepthForTrackID(sourceBuffer, TRACK_ID, 5)');
         await sourceBufferAppend(1, [[0, 3], [3, 6]]);
