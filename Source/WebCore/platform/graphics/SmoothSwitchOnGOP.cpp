@@ -57,27 +57,9 @@ void SmoothSwitchOnGOP::handleChangeInAlreadyEnqueuedContent(ChangeInAlreadyEnqu
     }
 
     DEBUG_LOG(LOGIDENTIFIER, "Current vacating queue sample range: ", sampleMapToRangeString(std::get<StateVacating>(m_currentState).vacatingQueue));
-    // TODO debugging code, remove later
-    const DecodeOrderSampleMap::MapType& vacating = std::get<StateVacating>(m_currentState).vacatingQueue;
-    if (!vacating.empty() && !change.notYetEnqueuedSamples.empty()) {
-        PlatformTimeRanges vacatingRange(vacating.begin()->first.first, vacating.rbegin()->first.first + protect(vacating.rbegin()->second)->duration());
-        PlatformTimeRanges notYetEnqRange(change.notYetEnqueuedSamples.begin()->first.first, change.notYetEnqueuedSamples.rbegin()->first.first + protect(change.notYetEnqueuedSamples.rbegin()->second)->duration());
-        vacatingRange.intersectWith(notYetEnqRange);
-        if (vacatingRange.length()) {
-            DEBUG_LOG(LOGIDENTIFIER, "MIAU SUS OVERLAP!! ", vacatingRange.toString());
-            ::abort();
-        }
-    }
-
-    // TODO Does the order of concatenation (i.e. which set gets priority) matter?
-    // So far it doesn't seem so, supporting the hypothesis that the sets are disjoint.
-    // Option A:
+    // The new oldSamples queue will contain samples from both the previous vacatingQueue and the new notYetEnqueuedSamples, which are assumed to be non-overlapping.
     StateCollecting newState { WTF::move(std::get<StateVacating>(m_currentState).vacatingQueue), {}, change.futureEnqueueDiscontinuityBoundary };
     newState.oldSamples.insert(change.notYetEnqueuedSamples.begin(), change.notYetEnqueuedSamples.end());
-    // Option B:
-    // StateCollecting newState { WTF::move(change.notYetEnqueuedSamples), {}, change.futureEnqueueDiscontinuityBoundary };
-    // newState.oldSamples.insert(std::get<StateVacating>(m_currentState).vacatingQueue.begin(), std::get<StateVacating>(m_currentState).vacatingQueue.end());
-
     m_currentState = WTF::move(newState);
 }
 
