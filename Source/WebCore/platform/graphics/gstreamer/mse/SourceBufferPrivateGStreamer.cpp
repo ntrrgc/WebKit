@@ -216,7 +216,7 @@ void SourceBufferPrivateGStreamer::enqueueSample(Ref<MediaSample>&& sample, Trac
         }
     }
 #endif
-    track->enqueueSample(std::move(sample));
+    track->enqueueSample(WTF::move(sample));
 }
 
 bool SourceBufferPrivateGStreamer::isReadyForMoreSamples(TrackID trackId)
@@ -458,7 +458,7 @@ size_t SourceBufferPrivateGStreamer::platformEvictionThreshold() const
 
 RefPtr<MediaPlayerPrivateGStreamerMSE> SourceBufferPrivateGStreamer::player() const
 {
-    if (RefPtr protectedMediaSource = m_mediaSource.get())
+    if (RefPtr protectedMediaSource = mediaSource())
         return downcast<MediaPlayerPrivateGStreamerMSE>(protectedMediaSource->player());
     return nullptr;
 }

@@ -245,8 +245,6 @@ RefPtr<MediaSample> TrackBuffer::nextSample()
         }
     }
 
-    DEBUG_LOG(LOGIDENTIFIER, "Enqueued sample DTS=", decodeKey.first.toDouble(), " PTS=", decodeKey.second.toDouble(), " isSync: ", sample->isSync());
-
     return sample;
 }
 
@@ -701,7 +699,7 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
     ASSERT(m_lastEnqueuedDecodeKey.first.isValid());
 
     if (m_changeInAlreadyEnqueuedContent.has_value()) {
-        DEBUG_LOG(LOGIDENTIFIER, "Nested smooth switch within the same append: will preserve the old samples instead.");
+        DEBUG_LOG(LOGIDENTIFIER, "Nested change in content within the same append: will preserve the old samples.");
         return;
     }
 
@@ -715,7 +713,7 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
     for (auto it = notYetEnqueuedSamples.begin(); it != notYetEnqueuedSamples.end(); ++it) {
         Ref<MediaSample> sample = it->second;
         if (futureEnqueueDiscontinuityBoundary.isValid() && sample->decodeTime() > futureEnqueueDiscontinuityBoundary
-                && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
+            && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
             break;
         futureEnqueueDiscontinuityBoundary = virtualDecodeEnd(sample) + PlatformTimeRanges::timeFudgeFactor();
     }
@@ -731,7 +729,7 @@ void TrackBuffer::prepareChangeInAlreadyEnqueuedContent(const DecodeOrderSampleM
     for (auto it = m_decodeQueue.begin(); it != m_decodeQueue.end(); ++it) {
         Ref<MediaSample> sample = it->second;
         if (futureEnqueueDiscontinuityBoundary.isValid() && sample->decodeTime() > futureEnqueueDiscontinuityBoundary
-                && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
+            && (!m_isAcceptableEnqueueGap || !m_isAcceptableEnqueueGap(m_lastEnqueueDecodeEnd, sample->decodeTime())))
             break;
         futureEnqueueDiscontinuityBoundary = virtualDecodeEnd(sample) + PlatformTimeRanges::timeFudgeFactor();
         notYetEnqueuedSamples.insert(*it);

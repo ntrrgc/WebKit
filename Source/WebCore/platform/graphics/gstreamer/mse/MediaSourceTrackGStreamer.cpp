@@ -110,8 +110,8 @@ void MediaSourceTrackGStreamer::GStreamerTrackSampleSink::flush()
 {
     ASSERT(isMainThread());
 
-    RefPtr<MediaSourcePrivateGStreamer> mediaSource = m_mediaSource.get();
-    RefPtr<MediaPlayerPrivateGStreamerMSE> player = m_player.get();
+    RefPtr<MediaSourcePrivateGStreamer> mediaSource = m_mediaSource;
+    RefPtr<MediaPlayerPrivateGStreamerMSE> player = m_player;
     if (!mediaSource)
         return;
 

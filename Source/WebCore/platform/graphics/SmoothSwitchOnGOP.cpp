@@ -25,11 +25,11 @@
  */
 
 #include "config.h"
-
 #include "SmoothSwitchOnGOP.h"
+
 #include "Logging.h"
-#include <wtf/StringPrintStream.h>
 #include <gst/gst.h>
+#include <wtf/StringPrintStream.h>
 
 GST_DEBUG_CATEGORY_EXTERN(webkit_media_player_debug);
 #define GST_CAT_DEFAULT webkit_media_player_debug
@@ -58,7 +58,7 @@ void SmoothSwitchOnGOP::handleChangeInAlreadyEnqueuedContent(ChangeInAlreadyEnqu
 
     DEBUG_LOG(LOGIDENTIFIER, "Current vacating queue sample range: ", sampleMapToRangeString(std::get<StateVacating>(m_currentState).vacatingQueue));
     // The new oldSamples queue will contain samples from both the previous vacatingQueue and the new notYetEnqueuedSamples, which are assumed to be non-overlapping.
-    StateCollecting newState { WTF::move(std::get<StateVacating>(m_currentState).vacatingQueue), {}, change.futureEnqueueDiscontinuityBoundary };
+    StateCollecting newState { WTF::move(std::get<StateVacating>(m_currentState).vacatingQueue), { }, change.futureEnqueueDiscontinuityBoundary };
     newState.oldSamples.insert(change.notYetEnqueuedSamples.begin(), change.notYetEnqueuedSamples.end());
     m_currentState = WTF::move(newState);
 }
@@ -152,7 +152,7 @@ bool SmoothSwitchOnGOP::isEmpty()
 {
     if (auto* current = std::get_if<StateCollecting>(&m_currentState))
         return current->oldSamples.empty();
-    else if (auto* current = std::get_if<StateVacating>(&m_currentState))
+    if (auto* current = std::get_if<StateVacating>(&m_currentState))
         return current->vacatingQueue.empty();
 
     ASSERT_NOT_REACHED();
@@ -229,7 +229,7 @@ void SmoothSwitchOnGOP::tryFeedInnerSinkSamples(DecodeOrderSampleMap::MapType& s
 void SmoothSwitchOnGOP::hookDownstreamReadyForMoreSamples()
 {
     m_innerSink->notifyWhenReadyForMoreSamples([weakThis = ThreadSafeWeakPtr { *this }] {
-        if (RefPtr<SmoothSwitchOnGOP> strongThis = weakThis.get())
+        if (RefPtr<SmoothSwitchOnGOP> strongThis = weakThis)
             strongThis->innerSinkNotifiedReadyForMoreSamples();
     });
 }

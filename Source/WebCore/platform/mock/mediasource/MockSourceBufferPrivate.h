@@ -27,8 +27,8 @@
 
 #if ENABLE(MEDIA_SOURCE)
 
-#include "SourceBufferPrivate.h"
 #include "SmoothSwitchOnGOP.h"
+#include "SourceBufferPrivate.h"
 
 namespace WebCore {
 
@@ -42,7 +42,7 @@ class VideoTrackPrivate;
 
 enum class SmoothSwitchStrategy {
     None,
-    GOP
+    Gop
 };
 
 class MockSourceBufferPrivate final : public SourceBufferPrivate {

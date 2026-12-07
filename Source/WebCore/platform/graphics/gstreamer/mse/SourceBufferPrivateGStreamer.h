@@ -73,7 +73,7 @@ public:
     void startChangingType() final;
 
     void flush(TrackID) final;
-    void handleChangeInAlreadyEnqueuedContent(TrackID trackId, ChangeInAlreadyEnqueuedContent change) final;
+    void handleChangeInAlreadyEnqueuedContent(TrackID, ChangeInAlreadyEnqueuedContent) final;
     void enqueueSample(Ref<MediaSample>&&, TrackID) final;
     void allSamplesInTrackEnqueued(TrackID) final;
     bool isReadyForMoreSamples(TrackID) final;

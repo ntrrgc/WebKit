@@ -26,27 +26,25 @@
 
 #pragma once
 
-#include <variant>
 #include "WebCore/MediaSample.h"
 #include "WebCore/SampleMap.h"
 #include "WebCore/SourceBufferPrivate.h"
-#include "wtf/AbstractRefCounted.h"
-#include "wtf/LoggerHelper.h"
+#include <wtf/AbstractRefCounted.h>
+#include <wtf/LoggerHelper.h>
+#include <wtf/Variant.h>
 
 namespace WebCore {
 
 class SampleSink : public AbstractRefCounted {
 public:
     // All these methods are called only by the producer-side.
-    virtual ~SampleSink() {}
+    virtual ~SampleSink() { }
     virtual bool isReadyForMoreSamples() = 0;
     virtual void notifyWhenReadyForMoreSamples(std::function<void()>&& callback) = 0;
     virtual void enqueueSample(Ref<MediaSample>&&) = 0;
     virtual void allSamplesEnqueued() = 0;
     virtual void flush() = 0;
-    virtual void handleChangeInAlreadyEnqueuedContent(ChangeInAlreadyEnqueuedContent) {
-        flush();
-    }
+    virtual void handleChangeInAlreadyEnqueuedContent(ChangeInAlreadyEnqueuedContent) { flush(); }
 };
 
 class SmoothSwitchOnGOP final
@@ -77,7 +75,7 @@ private:
         , m_logger(sourceBufferPrivate->sourceBufferLogger())
         , m_logIdentifier(sourceBufferPrivate->sourceBufferLogIdentifier())
 #endif
-    {}
+    { }
     Ref<SampleSink> m_innerSink;
 
     MediaTime m_highestDeliveredPresentationEndTime { MediaTime::invalidTime() };
@@ -91,7 +89,7 @@ private:
     struct StateVacating {
         DecodeOrderSampleMap::MapType vacatingQueue;
     };
-    typedef std::variant<StateCollecting, StateVacating> State;
+    typedef WTF::Variant<StateCollecting, StateVacating> State;
     State m_currentState { StateVacating { } };
 
     bool m_hasAllSamples { false };

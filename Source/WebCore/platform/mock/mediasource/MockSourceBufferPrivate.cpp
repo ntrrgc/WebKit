@@ -198,8 +198,8 @@ void MockSourceBufferPrivate::notifyClientWhenReadyForMoreSamples(TrackID trackI
 {
     RefPtr<MockTrack> track = m_tracks.at(trackID);
 
-    track->activeSink->notifyWhenReadyForMoreSamples([weakThis = ThreadSafeWeakPtr { *this }, trackID]() {
-        if (RefPtr protectedThis = weakThis.get())
+    track->activeSink->notifyWhenReadyForMoreSamples([weakThis = ThreadSafeWeakPtr { *this }, trackID] {
+        if (RefPtr protectedThis = weakThis)
             protectedThis->provideMediaData(trackID);
     });
 }
@@ -211,13 +211,13 @@ bool MockSourceBufferPrivate::isReadyForMoreSamples(TrackID trackID)
 
 bool MockSourceBufferPrivate::MockTrackSampleSink::isReadyForMoreSamples()
 {
-    RefPtr<MockTrack> track = m_track.get();
+    RefPtr<MockTrack> track = m_track;
     return !track->maxQueueDepth || track->enqueuedSamples.size() < track->maxQueueDepth.value();
 }
 
 void MockSourceBufferPrivate::MockTrackSampleSink::notifyWhenReadyForMoreSamples(std::function<void()>&& callback)
 {
-    RefPtr<MockTrack> track = m_track.get();
+    RefPtr<MockTrack> track = m_track;
     track->readyForMoreSamplesCallback = WTF::move(callback);
 }
 
@@ -233,7 +233,7 @@ void MockSourceBufferPrivate::handleChangeInAlreadyEnqueuedContent(TrackID track
 
 void MockSourceBufferPrivate::MockTrackSampleSink::flush()
 {
-    RefPtr<MockTrack> track = m_track.get();
+    RefPtr<MockTrack> track = m_track;
     track->enqueuedSamples.clear();
 }
 
@@ -303,9 +303,9 @@ void MockSourceBufferPrivate::setSmoothSwitchStrategyForTrackID(TrackID trackID,
     if (strategy != "gop")
         return; // Unsupported strategy.
     RefPtr<MockTrack> track = m_tracks.at(trackID);
-    if (track->smoothSwitchStrategy == SmoothSwitchStrategy::GOP)
+    if (track->smoothSwitchStrategy == SmoothSwitchStrategy::Gop)
         return; // Already configured
-    track->smoothSwitchStrategy = SmoothSwitchStrategy::GOP;
+    track->smoothSwitchStrategy = SmoothSwitchStrategy::Gop;
     track->activeSink = SmoothSwitchOnGOP::create(*this, track->innerSink);
 }
 
@@ -333,7 +333,7 @@ void MockSourceBufferPrivate::enqueueSample(Ref<MediaSample>&& sampleMoveIn, Tra
 {
     Ref sample = WTF::move(sampleMoveIn);
     RefPtr<MockTrack> track = m_tracks.at(trackID);
-    track->activeSink->enqueueSample(std::move(sample));
+    track->activeSink->enqueueSample(WTF::move(sample));
 }
 
 void MockSourceBufferPrivate::allSamplesInTrackEnqueued(TrackID trackID)
@@ -345,7 +345,7 @@ void MockSourceBufferPrivate::allSamplesInTrackEnqueued(TrackID trackID)
 void MockSourceBufferPrivate::MockTrackSampleSink::enqueueSample(Ref<MediaSample>&& sampleMoveIn)
 {
     const Ref sample = WTF::move(sampleMoveIn);
-    RefPtr sourceBufferPrivate = m_private.get();
+    RefPtr sourceBufferPrivate = m_private;
     if (!sourceBufferPrivate)
         return;
     RefPtr mediaSource = sourceBufferPrivate->mediaSourcePrivate();
@@ -373,7 +373,7 @@ void MockSourceBufferPrivate::MockTrackSampleSink::enqueueSample(Ref<MediaSample
 
 void MockSourceBufferPrivate::MockTrackSampleSink::allSamplesEnqueued()
 {
-    RefPtr sourceBufferPrivate = m_private.get();
+    RefPtr sourceBufferPrivate = m_private;
     if (!sourceBufferPrivate)
         return;
     RefPtr mediaSource = sourceBufferPrivate->mediaSourcePrivate();

@@ -28,9 +28,9 @@
 
 #if ENABLE(MEDIA_SOURCE) && USE(GSTREAMER)
 
+#include "SmoothSwitchOnGOP.h"
 #include "TrackPrivateBaseGStreamer.h"
 #include "TrackQueue.h"
-#include "SmoothSwitchOnGOP.h"
 #include <wtf/DataMutex.h>
 
 namespace WebCore {
@@ -88,7 +88,7 @@ private:
             , m_trackType(trackType)
             , m_mediaSource(mediaSource)
             , m_player(player)
-        {}
+        { }
 
         void enqueueObject(GRefPtr<GstMiniObject>&&);
 
