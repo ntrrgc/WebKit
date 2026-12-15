@@ -142,10 +142,10 @@ void SmoothSwitchOnGOP::allSamplesEnqueued()
     DEBUG_LOG(LOGIDENTIFIER, "All samples have been enqueued");
     m_hasAllSamples = true;
 
-    if (!m_hasDeliveredEndOfStream && isEmpty()) {
-        m_innerSink->allSamplesEnqueued();
-        m_hasDeliveredEndOfStream = true;
-    }
+    if (m_hasDeliveredEndOfStream || !isEmpty())
+        return;
+    m_innerSink->allSamplesEnqueued();
+    m_hasDeliveredEndOfStream = true;
 }
 
 bool SmoothSwitchOnGOP::isEmpty()
