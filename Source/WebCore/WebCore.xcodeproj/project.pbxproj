@@ -13636,6 +13636,8 @@
 		5A574F27131DB96D00471B88 /* StyleQuotes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = StyleQuotes.h; sourceTree = "<group>"; };
 		5A67F23B284966AC00964D2E /* TrackBuffer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TrackBuffer.cpp; sourceTree = "<group>"; };
 		5A67F23C284966AC00964D2E /* TrackBuffer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TrackBuffer.h; sourceTree = "<group>"; };
+		E7FB95D8A339E87C7C159C70 /* ChangeInAlreadyEnqueuedContent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ChangeInAlreadyEnqueuedContent.h; sourceTree = "<group>"; };
+		F9142DF65F682B16ABE6147B /* SmoothSwitchOnGOP.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SmoothSwitchOnGOP.h; sourceTree = "<group>"; };
 		5A767935AB7C8E39922B9A75 /* EnterFullscreen.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = EnterFullscreen.svg; sourceTree = "<group>"; };
 		5A91469E8E9F8485C37A2876 /* JSSVGGraphicsElement.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; path = JSSVGGraphicsElement.cpp; sourceTree = "<group>"; };
 		5AB19B9628650168004B5DE2 /* WebMResourceClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WebMResourceClient.cpp; sourceTree = "<group>"; };
@@ -37152,6 +37154,7 @@
 				2DD87149265F4365005F997C /* BifurcatedGraphicsContext.h */,
 				72C172102983717500136E02 /* CachedSubimage.cpp */,
 				72C172112983717500136E02 /* CachedSubimage.h */,
+				E7FB95D8A339E87C7C159C70 /* ChangeInAlreadyEnqueuedContent.h */,
 				CDF4CD672B15255C00933B3F /* CodecUtilities.cpp */,
 				CDF4CD662B15255C00933B3F /* CodecUtilities.h */,
 				B27535380B053814002CE64F /* Color.cpp */,
@@ -37537,6 +37540,7 @@
 				BD712C1EF0881D5996268B86 /* SharedPDFDocument.cpp */,
 				C46A3F076204F6D309FBBFDA /* SharedPDFDocument.h */,
 				1C4DB02427339E5E007B0AD1 /* ShouldLocalizeAxisNames.h */,
+				F9142DF65F682B16ABE6147B /* SmoothSwitchOnGOP.h */,
 				72FD30A927E3217A0023CDAC /* SourceBrush.cpp */,
 				72FD30AA27E3217B0023CDAC /* SourceBrush.h */,
 				46E6F1922AFAB7EC002807E2 /* SourceBrushLogicalGradient.h */,
