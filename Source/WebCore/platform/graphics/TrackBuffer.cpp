@@ -221,7 +221,6 @@ RefPtr<MediaSample> TrackBuffer::nextSample()
     decodeQueue().erase(decodeQueue().begin());
 
     MediaTime samplePresentationEnd = sample->presentationEndTime();
-
     if (highestEnqueuedPresentationTime().isInvalid() || samplePresentationEnd > highestEnqueuedPresentationTime())
         setHighestEnqueuedPresentationTime(samplePresentationEnd);
 
