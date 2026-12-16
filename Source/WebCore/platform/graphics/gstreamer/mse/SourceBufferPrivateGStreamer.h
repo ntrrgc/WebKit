@@ -110,7 +110,6 @@ private:
 
     SourceBufferPrivateGStreamer(MediaSourcePrivateGStreamer&, const MIMEType&, bool textTracksEnabled);
     RefPtr<MediaPlayerPrivateGStreamerMSE> player() const;
-    RefPtr<MediaSourcePrivateGStreamer> mediaSource() const;
 
     void notifyClientWhenReadyForMoreSamples(TrackID) override;
 

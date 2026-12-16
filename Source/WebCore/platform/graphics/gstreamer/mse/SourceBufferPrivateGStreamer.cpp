@@ -259,30 +259,30 @@ void SourceBufferPrivateGStreamer::allSamplesInTrackEnqueued(TrackID trackId)
 
 bool SourceBufferPrivateGStreamer::precheckInitializationSegment(const InitializationSegment& segment)
 {
-    RefPtr<MediaSourcePrivateGStreamer> protectedMediaSource = mediaSource();
-    RefPtr<MediaPlayerPrivateGStreamerMSE> protectedPlayer = player();
-    ASSERT(protectedMediaSource && protectedPlayer);
+    RefPtr mediaSource = downcast<MediaSourcePrivateGStreamer>(m_mediaSource.get());
+    RefPtr protectedPlayer = player();
+    ASSERT(mediaSource && protectedPlayer);
 
     for (auto& trackInfo : segment.videoTracks) {
         auto* videoTrackInfo = static_cast<VideoTrackPrivateGStreamer*>(trackInfo.track.get());
         GRefPtr<GstCaps> initialCaps = videoTrackInfo->initialCaps();
         ASSERT(initialCaps);
         if (!m_tracks.contains(videoTrackInfo->id()))
-            m_tracks.try_emplace(videoTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Video, videoTrackInfo->id(), WTF::move(initialCaps), *this, protectedMediaSource, protectedPlayer));
+            m_tracks.try_emplace(videoTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Video, videoTrackInfo->id(), WTF::move(initialCaps), *this, mediaSource, protectedPlayer));
     }
     for (auto& trackInfo : segment.audioTracks) {
         auto* audioTrackInfo = static_cast<AudioTrackPrivateGStreamer*>(trackInfo.track.get());
         GRefPtr<GstCaps> initialCaps = audioTrackInfo->initialCaps();
         ASSERT(initialCaps);
         if (!m_tracks.contains(audioTrackInfo->id()))
-            m_tracks.try_emplace(audioTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Audio, audioTrackInfo->id(), WTF::move(initialCaps), *this, protectedMediaSource, protectedPlayer));
+            m_tracks.try_emplace(audioTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Audio, audioTrackInfo->id(), WTF::move(initialCaps), *this, mediaSource, protectedPlayer));
     }
     for (auto& trackInfo : segment.textTracks) {
         auto* textTrackInfo = static_cast<InbandTextTrackPrivateGStreamer*>(trackInfo.track.get());
         GRefPtr<GstCaps> initialCaps = textTrackInfo->initialCaps();
         ASSERT(initialCaps);
         if (!m_tracks.contains(textTrackInfo->id()))
-            m_tracks.try_emplace(textTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Text, textTrackInfo->id(), WTF::move(initialCaps), *this, protectedMediaSource, protectedPlayer));
+            m_tracks.try_emplace(textTrackInfo->id(), MediaSourceTrackGStreamer::create(GStreamerTrackType::Text, textTrackInfo->id(), WTF::move(initialCaps), *this, mediaSource, protectedPlayer));
     }
 
     return true;
@@ -290,8 +290,8 @@ bool SourceBufferPrivateGStreamer::precheckInitializationSegment(const Initializ
 
 void SourceBufferPrivateGStreamer::processInitializationSegment(std::optional<InitializationSegment>&& segment)
 {
-    if (RefPtr protectedMediaSource = mediaSource(); protectedMediaSource && segment) {
-        protectedMediaSource->startPlaybackIfHasAllTracks();
+    if (RefPtr mediaSource = m_mediaSource.get(); mediaSource && segment) {
+        downcast<MediaSourcePrivateGStreamer>(mediaSource)->startPlaybackIfHasAllTracks();
         m_pendingInitializationSegmentForChangeType = false;
     }
 }
@@ -325,24 +325,24 @@ std::optional<RegisteredTrack> SourceBufferPrivateGStreamer::registerTrack(Track
     ASSERT(isMainThread());
 
     // MediaSource::stop() might have destroyed the MediaSourcePrivate/MediaSourcePrivateGStreamer.
-    RefPtr protectedMediaSource = mediaSource();
-    if (!protectedMediaSource)
+    RefPtr mediaSource = m_mediaSource;
+    if (!mediaSource)
         return std::nullopt;
 
-    return protectedMediaSource->registerTrack(preferredId, streamType);
+    return downcast<MediaSourcePrivateGStreamer>(mediaSource)->registerTrack(preferredId, streamType);
 }
 
 void SourceBufferPrivateGStreamer::unregisterTrack(TrackID trackId)
 {
     ASSERT(isMainThread());
 
-    RefPtr protectedMediaSource = mediaSource();
+    RefPtr mediaSource = m_mediaSource;
 
     // MediaSource::stop() might have destroyed the MediaSourcePrivate/MediaSourcePrivateGStreamer. In that case, do nothing.
-    if (!protectedMediaSource)
+    if (!mediaSource)
         return;
 
-    protectedMediaSource->unregisterTrack(trackId);
+    downcast<MediaSourcePrivateGStreamer>(mediaSource)->unregisterTrack(trackId);
 }
 
 size_t SourceBufferPrivateGStreamer::platformMaximumBufferSize() const
@@ -459,15 +459,8 @@ size_t SourceBufferPrivateGStreamer::platformEvictionThreshold() const
 
 RefPtr<MediaPlayerPrivateGStreamerMSE> SourceBufferPrivateGStreamer::player() const
 {
-    if (RefPtr protectedMediaSource = mediaSource())
-        return downcast<MediaPlayerPrivateGStreamerMSE>(protectedMediaSource->player());
-    return nullptr;
-}
-
-RefPtr<MediaSourcePrivateGStreamer> SourceBufferPrivateGStreamer::mediaSource() const
-{
     if (RefPtr mediaSource = m_mediaSource.get())
-        return downcast<MediaSourcePrivateGStreamer>(mediaSource);
+        return downcast<MediaPlayerPrivateGStreamerMSE>(mediaSource->player());
     return nullptr;
 }
 
@@ -476,8 +469,8 @@ void SourceBufferPrivateGStreamer::detach()
     for (auto& track : m_tracks)
         flush(track.first);
 
-    if (RefPtr protectedMediaSource = mediaSource())
-        protectedMediaSource->detach();
+    if (RefPtr mediaSource = m_mediaSource.get())
+        downcast<MediaSourcePrivateGStreamer>(mediaSource)->detach();
 }
 
 #undef GST_CAT_DEFAULT
