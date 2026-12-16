@@ -92,8 +92,9 @@ void MediaSourceTrackGStreamer::GStreamerTrackSampleSink::enqueueObject(GRefPtr<
     queue->enqueueObject(WTF::move(object));
 }
 
-void MediaSourceTrackGStreamer::GStreamerTrackSampleSink::enqueueSample(Ref<MediaSample>&& sample)
+void MediaSourceTrackGStreamer::GStreamerTrackSampleSink::enqueueSample(Ref<MediaSample>&& sampleMoveIn)
 {
+    Ref sample = WTF::move(sampleMoveIn);
     ASSERT(isMainThread());
     GRefPtr<GstSample> gstSample = sample->platformSample().gstSample();
     ASSERT(gstSample);

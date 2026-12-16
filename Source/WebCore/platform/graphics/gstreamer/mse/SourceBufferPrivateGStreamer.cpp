@@ -186,8 +186,9 @@ void SourceBufferPrivateGStreamer::handleChangeInAlreadyEnqueuedContent(TrackID 
     track->handleChangeInAlreadyEnqueuedContent(WTF::move(change));
 }
 
-void SourceBufferPrivateGStreamer::enqueueSample(Ref<MediaSample>&& sample, TrackID trackId)
+void SourceBufferPrivateGStreamer::enqueueSample(Ref<MediaSample>&& sampleMoveIn, TrackID trackId)
 {
+    Ref sample = WTF::move(sampleMoveIn);
     ASSERT(isMainThread());
 
     GRefPtr<GstSample> gstSample = sample->platformSample().gstSample();

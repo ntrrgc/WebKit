@@ -99,8 +99,9 @@ static DecodeOrderSampleMap::const_iterator findSampleAfterLastDisplayable(const
     return sampleAfterLastDisplayable;
 }
 
-void SmoothSwitchOnGOP::enqueueSample(Ref<MediaSample>&& sample)
+void SmoothSwitchOnGOP::enqueueSample(Ref<MediaSample>&& sampleMoveIn)
 {
+    Ref sample = WTF::move(sampleMoveIn);
     DecodeOrderSampleMap::KeyType decodeKey { sample->decodeTime(), sample->presentationTime() };
 
     if (auto* current = std::get_if<StateVacating>(&m_currentState)) {
@@ -155,8 +156,9 @@ bool SmoothSwitchOnGOP::isEmpty()
     return false;
 }
 
-void SmoothSwitchOnGOP::deliverSample(Ref<MediaSample>&& sample)
+void SmoothSwitchOnGOP::deliverSample(Ref<MediaSample>&& sampleMoveIn)
 {
+    Ref sample = WTF::move(sampleMoveIn);
     if (m_highestDeliveredPresentationEndTime.isValid() && sample->presentationEndTime() <= m_highestDeliveredPresentationEndTime)
         sample = sample->createNonDisplayingCopy();
 
